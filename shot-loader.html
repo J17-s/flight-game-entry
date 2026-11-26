@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ridge Rings Flight - screenshot loader</title>
+<link rel="stylesheet" href="game/style.css">
+<style>#shots{padding:8px;display:flex;gap:8px}#shots button{padding:6px 10px}</style>
+</head>
+<body>
+<div id="shots">
+<button type="button" id="shot1">Save 1-start.jpg</button>
+<button type="button" id="shot2">Save 2-flight.jpg</button>
+<button type="button" id="shot3">Save 3-runway.jpg</button>
+</div>
+<main id="wrap">
+<canvas id="game" width="1280" height="800"></canvas>
+<section id="help">
+<h1>Ridge Rings Flight</h1>
+<p>Fly the chase view over the ridge, pass through the glowing rings, watch your fuel, and line up for a landing.</p>
+<p>Keys: W / S throttle, Arrow keys or A / D to turn and climb, Space boost, R restart. Mouse move steers, click to take off.</p>
+<p>Goal: fly through 9 rings, then land on the runway.</p>
+</section>
+</main>
+<script>
+function shot(name){var c=document.getElementById('game');c.toBlob(function(b){if(!b){return;}var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);},'image/jpeg',0.85);}
+document.getElementById('shot1').addEventListener('click',function(){shot('1-start.jpg');});
+document.getElementById('shot2').addEventListener('click',function(){shot('2-flight.jpg');});
+document.getElementById('shot3').addEventListener('click',function(){shot('3-runway.jpg');});
+</script>
+<script type="module" src="game/src/main.js"></script>
+</body>
+</html>
