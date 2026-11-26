@@ -19,16 +19,25 @@ export function drawScene(ctx, p, rings) {
 
   ctx.fillStyle = '#fff6c9'; ctx.beginPath(); ctx.arc(w * 0.82, 92, 34, 0, Math.PI * 2); ctx.fill();
 
-  // distant ridge lines
+  // soft clouds drifting over the valley
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  for (let i = 0; i < 7; i++) {
+    const cx = ((i * 331 + 120 - p.z * 0.35) % (w + 240) + w + 240) % (w + 240) - 120;
+    const cy = 60 + (i % 3) * 52;
+    ctx.beginPath(); ctx.ellipse(cx, cy, 52, 15, 0, 0, Math.PI * 2); ctx.ellipse(cx + 34, cy + 4, 36, 12, 0, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // filled mountain silhouettes, far layer first
   for (let layer = 0; layer < 3; layer++) {
-    ctx.strokeStyle = layer === 0 ? COLORS.ridgeFar : COLORS.ridgeNear; ctx.lineWidth = 3; ctx.beginPath();
-    for (let sx = 0; sx <= w; sx += 32) {
-      const wz = p.z + 900 - layer * 260;
-      const wx = p.x + (sx - w / 2) * 1.4;
-      const y = h * 0.52 - (terrainHeight(wx, wz) + layer * 22) * 1.1 + layer * 26;
-      if (sx === 0) ctx.moveTo(sx, y); else ctx.lineTo(sx, y);
+    ctx.fillStyle = layer === 0 ? COLORS.ridgeFar : layer === 1 ? '#4d7a63' : COLORS.ridgeNear;
+    ctx.beginPath(); ctx.moveTo(0, h * 0.63);
+    for (let sx = 0; sx <= w; sx += 24) {
+      const wz = p.z + 950 - layer * 280;
+      const wx = p.x + (sx - w / 2) * 1.5;
+      const y = h * 0.52 - (terrainHeight(wx, wz) + layer * 20) * 1.15 + layer * 30;
+      ctx.lineTo(sx, y);
     }
-    ctx.stroke();
+    ctx.lineTo(w, h * 0.63); ctx.closePath(); ctx.fill();
   }
 
   // ground grid strips for speed feeling
@@ -51,9 +60,23 @@ export function drawScene(ctx, p, rings) {
     if (midA && midB) { ctx.moveTo(midA.x, midA.y); ctx.lineTo(midB.x, midB.y); ctx.stroke(); } ctx.setLineDash([]);
   }
 
-  // rings, far to near
+  // scattered pine trees on the valley floor
+  for (let gz = Math.floor(p.z / 90) * 90; gz < p.z + 720; gz += 90) {
+    for (let gx = -720; gx <= 720; gx += 120) {
+      const seed = Math.sin(gx * 12.9898 + gz * 78.233) * 43758.5453;
+      if ((seed - Math.floor(seed)) < 0.45) continue;
+      if (Math.abs(gx) < 70 && gz > WORLD.length - 700) continue;
+      const t = project(p, gx, 0, gz + ((seed * 10) % 40), w, h); if (!t || t.s < 0.25) continue;
+      const th = 15 * t.s;
+      ctx.fillStyle = '#5d4630'; ctx.fillRect(t.x - 1.5 * t.s, t.y - th * 0.3, 3 * t.s, th * 0.3);
+      ctx.fillStyle = '#2e5d3a'; ctx.beginPath(); ctx.moveTo(t.x, t.y - th); ctx.lineTo(t.x - 7 * t.s, t.y - th * 0.25); ctx.lineTo(t.x + 7 * t.s, t.y - th * 0.25); ctx.closePath(); ctx.fill();
+    }
+  }
+
+  // rings, far to near, only the ones within sight
   const sorted = [...rings].sort((a,b)=>b.z-a.z);
   for (const ring of sorted) {
+    if (ring.z - p.z > 1050) continue;
     const c = project(p, ring.x, ring.y, ring.z, w, h); if (!c) continue;
     const r = ring.r * c.s;
     ctx.strokeStyle = ring.passed ? '#57e389' : '#ffb020'; ctx.lineWidth = Math.max(4, r*0.11);
@@ -67,7 +90,7 @@ export function drawScene(ctx, p, rings) {
 
 function drawPlane(ctx, p, w, h) {
   const cx = w/2, cy = h*0.68;
-  ctx.save(); ctx.translate(cx, cy); ctx.rotate(p.roll*0.55); ctx.scale(1.15,1.15);
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(p.roll*0.55); ctx.scale(1.55,1.55);
   ctx.fillStyle = '#e33f2f'; ctx.beginPath(); ctx.moveTo(0,-34); ctx.lineTo(16,18); ctx.lineTo(-16,18); ctx.closePath(); ctx.fill();
   ctx.fillStyle = '#ffd23f'; ctx.fillRect(-58,-2,116,14);
   ctx.fillStyle = '#2b6cb0'; ctx.beginPath(); ctx.ellipse(0,-8,10,16,0,0,Math.PI*2); ctx.fill();
