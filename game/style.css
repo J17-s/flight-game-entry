@@ -1,0 +1,6 @@
+html, body { margin: 0; padding: 0; background: #0b1622; color: #eaf4ff; font-family: system-ui, sans-serif; }
+#wrap { max-width: 1280px; margin: 0 auto; padding: 12px; box-sizing: border-box; }
+#game { width: 100%; height: auto; display: block; background: #87b7e8; border: 2px solid #2b4a67; border-radius: 8px; }
+#help { font-size: 14px; line-height: 1.5; opacity: 0.92; }
+#help h1 { font-size: 20px; margin: 10px 0 4px; }
+#help p { margin: 4px 0; }
